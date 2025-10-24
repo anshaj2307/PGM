@@ -1,0 +1,22 @@
+[
+  {
+    "id": "payment-1",
+    "invoiceId": "invoice-1",
+    "amount": 15000,
+    "method": "UPI",
+    "status": "SUCCESS",
+    "razorpayPaymentId": "pay_123",
+    "createdAt": "2024-01-25T00:00:00Z",
+    "updatedAt": "2024-01-25T00:00:00Z"
+  },
+  {
+    "id": "payment-2",
+    "invoiceId": "invoice-3",
+    "amount": 12000,
+    "method": "CARD",
+    "status": "SUCCESS",
+    "razorpayPaymentId": "pay_124",
+    "createdAt": "2024-01-20T00:00:00Z",
+    "updatedAt": "2024-01-20T00:00:00Z"
+  }
+]
