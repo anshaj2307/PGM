@@ -29,8 +29,8 @@ export const handlers = [
   }),
 
   http.post('/api/auth/register', async ({ request }) => {
-    const userData = await request.json();
-    const newUser = {
+    const userData = await request.json() as Record<string, any>;
+    const newUser: Record<string, any> = {
       id: `user-${Date.now()}`,
       ...userData,
       createdAt: new Date().toISOString(),
@@ -62,8 +62,8 @@ export const handlers = [
   }),
 
   http.post('/api/properties', async ({ request }) => {
-    const propertyData = await request.json();
-    const newProperty = {
+    const propertyData = await request.json() as Record<string, any>;
+    const newProperty: Record<string, any> = {
       id: `property-${Date.now()}`,
       ...propertyData,
       createdAt: new Date().toISOString(),
@@ -103,8 +103,8 @@ export const handlers = [
   }),
 
   http.post('/api/tenants', async ({ request }) => {
-    const tenantData = await request.json();
-    const newTenant = {
+    const tenantData = await request.json() as Record<string, any>;
+    const newTenant: Record<string, any> = {
       id: `tenant-${Date.now()}`,
       ...tenantData,
       createdAt: new Date().toISOString(),
@@ -128,8 +128,8 @@ export const handlers = [
   }),
 
   http.post('/api/invoices', async ({ request }) => {
-    const invoiceData = await request.json();
-    const newInvoice = {
+    const invoiceData = await request.json() as Record<string, any>;
+    const newInvoice: Record<string, any> = {
       id: `invoice-${Date.now()}`,
       ...invoiceData,
       createdAt: new Date().toISOString(),
@@ -152,6 +152,8 @@ export const handlers = [
     });
   }),
 
+  // Commented out Razorpay integration - using UPI instead
+  /*
   http.post('/api/payments/razorpay/order', async ({ request }) => {
     const { amount, invoiceId } = await request.json();
     
@@ -166,6 +168,89 @@ export const handlers = [
       success: true,
     });
   }),
+  */
+
+  // UPI Payment endpoint
+  http.post('/api/payments/upi', async ({ request }) => {
+    const body = await request.json() as { amount: number; invoiceId: string; upiId: string };
+    const { amount, invoiceId, upiId } = body;
+    
+    return HttpResponse.json({
+      data: {
+        upiId: upiId,
+        amount: amount,
+        currency: 'INR',
+        transactionId: `upi_${Date.now()}`,
+        upiLink: `upi://pay?pa=${upiId}&pn=Smart PG Manager&am=${amount}&cu=INR&tn=Rent payment for ${invoiceId}`,
+      },
+      message: 'UPI payment link generated',
+      success: true,
+    });
+  }),
+
+  // UPI Collect Request API
+  http.post('/api/upi/collect', async ({ request }) => {
+    try {
+      const body = await request.json() as {
+        payeeAddress: string;
+        payeeName: string;
+        amount: number;
+        currency: string;
+        transactionNote: string;
+        transactionRef: string;
+        merchantId: string;
+        merchantName: string;
+      };
+      const { payeeAddress, payeeName, amount, currency, transactionNote, transactionRef, merchantId, merchantName } = body;
+
+      console.log('UPI Collect Request received:', {
+        payeeAddress,
+        payeeName,
+        amount,
+        currency,
+        transactionNote,
+        transactionRef,
+        merchantId,
+        merchantName
+      });
+
+      // Simulate sending UPI collect request to the tenant's UPI ID
+      // In a real implementation, this would integrate with UPI service providers
+      // like Razorpay, PayU, or direct UPI APIs
+      
+      // For demo purposes, we'll simulate the request
+      setTimeout(() => {
+        console.log(`UPI Collect Request sent to ${payeeAddress} for ₹${amount}`);
+        console.log(`From: ${merchantName} (${merchantId})`);
+        console.log(`Note: ${transactionNote}`);
+        console.log(`Reference: ${transactionRef}`);
+      }, 1000);
+
+      return HttpResponse.json({
+        data: {
+          collectRequestId: `collect_${Date.now()}`,
+          status: 'sent',
+          payeeAddress,
+          amount,
+          currency,
+          transactionRef,
+          expiresAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(), // 5 minutes
+        },
+        message: 'UPI collect request sent successfully',
+        success: true,
+      });
+    } catch (error) {
+      console.error("Error processing UPI collect request:", error);
+      return HttpResponse.json(
+        {
+          message: "Failed to send UPI collect request",
+          success: false,
+          data: null,
+        },
+        { status: 500 }
+      );
+    }
+  }),
 
   // Tickets endpoints
   http.get('/api/tickets', () => {
@@ -177,8 +262,8 @@ export const handlers = [
   }),
 
   http.post('/api/tickets', async ({ request }) => {
-    const ticketData = await request.json();
-    const newTicket = {
+    const ticketData = await request.json() as Record<string, any>;
+    const newTicket: Record<string, any> = {
       id: `ticket-${Date.now()}`,
       ...ticketData,
       createdAt: new Date().toISOString(),

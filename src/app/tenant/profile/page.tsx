@@ -18,10 +18,13 @@ import {
   Upload,
   Eye,
   Download,
-  Edit
+  Edit,
+  CheckCircle,
+  AlertCircle
 } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import { useUIStore } from '@/store/ui';
+import { crudToasts } from '@/lib/toast';
 
 // Mock data for tenant profile
 const mockTenantProfile = {
@@ -65,16 +68,83 @@ const mockKycDocuments = [
 export default function TenantProfilePage() {
   const [profileData, setProfileData] = useState(mockTenantProfile);
   const [isEditing, setIsEditing] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
   const { addNotification } = useUIStore();
 
-  const handleSaveProfile = () => {
-    addNotification({
-      type: 'success',
-      title: 'Profile Updated',
-      message: 'Your profile has been updated successfully!',
-      read: false
-    });
-    setIsEditing(false);
+  // Load saved data on component mount
+  React.useEffect(() => {
+    const savedProfile = localStorage.getItem('tenantProfile');
+    if (savedProfile) {
+      setProfileData(JSON.parse(savedProfile));
+    }
+  }, []);
+
+  const handleSaveProfile = async () => {
+    setIsLoading(true);
+    setSaveStatus({ type: null, message: '' });
+    
+    try {
+      // Validate required fields
+      if (!profileData.name.trim() || !profileData.email.trim()) {
+        throw new Error('Name and email are required');
+      }
+
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(profileData.email)) {
+        throw new Error('Please enter a valid email address');
+      }
+
+      // Validate phone format
+      const phoneRegex = /^\+?[\d\s-()]+$/;
+      if (!phoneRegex.test(profileData.phone)) {
+        throw new Error('Please enter a valid phone number');
+      }
+
+      // Validate emergency contact
+      if (!phoneRegex.test(profileData.emergencyContact)) {
+        throw new Error('Please enter a valid emergency contact number');
+      }
+
+      // Save to localStorage
+      localStorage.setItem('tenantProfile', JSON.stringify(profileData));
+      
+      // In real app, make API call here
+      // await api.updateTenantProfile(profileData);
+      
+      setSaveStatus({ type: 'success', message: 'Profile updated successfully!' });
+      crudToasts.update.success('Profile');
+      
+      addNotification({
+        type: 'success',
+        title: 'Profile Updated',
+        message: 'Your profile has been updated successfully!',
+        read: false
+      });
+      
+      setIsEditing(false);
+      
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        setSaveStatus({ type: null, message: '' });
+      }, 3000);
+      
+    } catch (error) {
+      setSaveStatus({ 
+        type: 'error', 
+        message: error instanceof Error ? error.message : 'Failed to save profile' 
+      });
+      
+      addNotification({
+        type: 'error',
+        title: 'Save Failed',
+        message: error instanceof Error ? error.message : 'Failed to save profile',
+        read: false
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleUploadDocument = (type: string) => {
@@ -109,6 +179,24 @@ export default function TenantProfilePage() {
     <RequireRole role="TENANT">
       <MainLayout>
         <div className="space-y-6">
+          {/* Status Message */}
+          {saveStatus.type && (
+            <div className={`p-4 rounded-lg border ${
+              saveStatus.type === 'success' 
+                ? 'bg-green-50 border-green-200 text-green-800' 
+                : 'bg-red-50 border-red-200 text-red-800'
+            }`}>
+              <div className="flex items-center">
+                {saveStatus.type === 'success' ? (
+                  <CheckCircle className="h-5 w-5 mr-2" />
+                ) : (
+                  <AlertCircle className="h-5 w-5 mr-2" />
+                )}
+                {saveStatus.message}
+              </div>
+            </div>
+          )}
+          
           {/* Header */}
           <div className="flex justify-between items-center">
             <div>
@@ -128,10 +216,11 @@ export default function TenantProfilePage() {
                 <div className="flex space-x-2">
                   <Button 
                     onClick={handleSaveProfile}
-                    className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    disabled={isLoading}
+                    className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Save className="mr-2 h-4 w-4" />
-                    Save Changes
+                    {isLoading ? 'Saving...' : 'Save Changes'}
                   </Button>
                   <Button 
                     variant="outline" 

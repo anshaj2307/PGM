@@ -80,7 +80,7 @@ export function PropertyForm({ onSubmit, initialData, isEditing = false }: {
   };
 
   const removeAmenity = (amenity: string) => {
-    const updated = amenities.filter(a => a !== amenity);
+    const updated = amenities.filter((a: string) => a !== amenity);
     setAmenities(updated);
     setValue('amenities', updated);
   };
@@ -109,7 +109,7 @@ export function PropertyForm({ onSubmit, initialData, isEditing = false }: {
                 className="bg-gradient-to-r from-gray-50 to-blue-50 border-2 border-blue-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl font-medium transition-all duration-300"
                 placeholder="Enter property name"
               />
-              {errors.name && <p className="text-red-600 text-sm mt-1">{errors.name.message}</p>}
+              {errors.name && <p className="text-red-600 text-sm mt-1">{typeof errors.name.message === 'string' ? errors.name.message : 'Invalid input'}</p>}
             </div>
 
             <div>
@@ -120,7 +120,7 @@ export function PropertyForm({ onSubmit, initialData, isEditing = false }: {
                 className="bg-gradient-to-r from-gray-50 to-blue-50 border-2 border-blue-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl font-medium transition-all duration-300"
                 placeholder="Enter city"
               />
-              {errors.city && <p className="text-red-600 text-sm mt-1">{errors.city.message}</p>}
+              {errors.city && <p className="text-red-600 text-sm mt-1">{typeof errors.city.message === 'string' ? errors.city.message : 'Invalid input'}</p>}
             </div>
           </div>
 
@@ -133,7 +133,7 @@ export function PropertyForm({ onSubmit, initialData, isEditing = false }: {
               placeholder="Enter full address"
               rows={3}
             />
-            {errors.address && <p className="text-red-600 text-sm mt-1">{errors.address.message}</p>}
+            {errors.address && <p className="text-red-600 text-sm mt-1">{typeof errors.address.message === 'string' ? errors.address.message : 'Invalid input'}</p>}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -146,7 +146,7 @@ export function PropertyForm({ onSubmit, initialData, isEditing = false }: {
                 className="bg-gradient-to-r from-gray-50 to-blue-50 border-2 border-blue-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl font-medium transition-all duration-300"
                 placeholder="Number of rooms"
               />
-              {errors.totalRooms && <p className="text-red-600 text-sm mt-1">{errors.totalRooms.message}</p>}
+              {errors.totalRooms && <p className="text-red-600 text-sm mt-1">{typeof errors.totalRooms.message === 'string' ? errors.totalRooms.message : 'Invalid input'}</p>}
             </div>
 
             <div>
@@ -158,7 +158,7 @@ export function PropertyForm({ onSubmit, initialData, isEditing = false }: {
                 className="bg-gradient-to-r from-gray-50 to-blue-50 border-2 border-blue-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl font-medium transition-all duration-300"
                 placeholder="Number of beds"
               />
-              {errors.totalBeds && <p className="text-red-600 text-sm mt-1">{errors.totalBeds.message}</p>}
+              {errors.totalBeds && <p className="text-red-600 text-sm mt-1">{typeof errors.totalBeds.message === 'string' ? errors.totalBeds.message : 'Invalid input'}</p>}
             </div>
           </div>
 
@@ -176,7 +176,7 @@ export function PropertyForm({ onSubmit, initialData, isEditing = false }: {
               </Button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {amenities.map((amenity, index) => (
+              {amenities.map((amenity: string, index: number) => (
                 <Badge key={index} className="bg-blue-100 text-blue-800 border-blue-200">
                   {amenity}
                   <button
@@ -268,7 +268,7 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                 className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
                 placeholder="Enter full name"
               />
-              {errors.name && <p className="text-red-600 text-sm mt-1">{errors.name.message}</p>}
+              {errors.name && <p className="text-red-600 text-sm mt-1">{typeof errors.name.message === 'string' ? errors.name.message : 'Invalid input'}</p>}
             </div>
 
             <div>
@@ -280,7 +280,7 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                 className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
                 placeholder="Enter email address"
               />
-              {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>}
+              {errors.email && <p className="text-red-600 text-sm mt-1">{typeof errors.email.message === 'string' ? errors.email.message : 'Invalid input'}</p>}
             </div>
           </div>
 
@@ -293,7 +293,7 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                 className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
                 placeholder="Enter phone number"
               />
-              {errors.phone && <p className="text-red-600 text-sm mt-1">{errors.phone.message}</p>}
+              {errors.phone && <p className="text-red-600 text-sm mt-1">{typeof errors.phone.message === 'string' ? errors.phone.message : 'Invalid input'}</p>}
             </div>
 
             <div>
@@ -304,7 +304,7 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                 className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
                 placeholder="Emergency contact number"
               />
-              {errors.emergencyContact && <p className="text-red-600 text-sm mt-1">{errors.emergencyContact.message}</p>}
+              {errors.emergencyContact && <p className="text-red-600 text-sm mt-1">{typeof errors.emergencyContact.message === 'string' ? errors.emergencyContact.message : 'Invalid input'}</p>}
             </div>
           </div>
 
@@ -322,7 +322,7 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                 ))}
               </SelectContent>
             </Select>
-            {errors.propertyId && <p className="text-red-600 text-sm mt-1">{errors.propertyId.message}</p>}
+            {errors.propertyId && <p className="text-red-600 text-sm mt-1">{typeof errors.propertyId.message === 'string' ? errors.propertyId.message : 'Invalid input'}</p>}
           </div>
 
           {selectedProperty && (
@@ -338,14 +338,14 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                       <div className="flex flex-col">
                         <span className="font-semibold">{room.name}</span>
                         <span className="text-sm text-gray-500">
-                          Room {room.roomNumber} • Capacity: {room.capacity} • Occupied: {room.occupied}/{room.capacity}
+                          Room {room.name} • Capacity: {room.beds?.length || 0} • Occupied: 0/{room.beds?.length || 0}
                         </span>
                       </div>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              {errors.roomId && <p className="text-red-600 text-sm mt-1">{errors.roomId.message}</p>}
+              {errors.roomId && <p className="text-red-600 text-sm mt-1">{typeof errors.roomId.message === 'string' ? errors.roomId.message : 'Invalid input'}</p>}
             </div>
           )}
 
@@ -361,25 +361,21 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                     <SelectItem 
                       key={bed.id} 
                       value={bed.id}
-                      disabled={bed.occupied}
+                      disabled={false}
                     >
                       <div className="flex items-center justify-between w-full">
-                        <span className={bed.occupied ? "text-gray-400" : "font-semibold"}>
+                        <span className="font-semibold">
                           {bed.name}
                         </span>
-                        <span className={`text-xs px-2 py-1 rounded-full ${
-                          bed.occupied 
-                            ? "bg-red-100 text-red-600" 
-                            : "bg-green-100 text-green-600"
-                        }`}>
-                          {bed.occupied ? "Occupied" : "Available"}
+                        <span className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-600">
+                          Available
                         </span>
                       </div>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              {errors.bedId && <p className="text-red-600 text-sm mt-1">{errors.bedId.message}</p>}
+              {errors.bedId && <p className="text-red-600 text-sm mt-1">{typeof errors.bedId.message === 'string' ? errors.bedId.message : 'Invalid input'}</p>}
             </div>
           )}
 
@@ -395,20 +391,20 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
                       <span className="text-gray-600 font-medium">Room Number:</span>
-                      <span className="ml-2 font-bold text-gray-900">{selectedRoomData.roomNumber}</span>
+                      <span className="ml-2 font-bold text-gray-900">{selectedRoomData.name}</span>
                     </div>
                     <div>
                       <span className="text-gray-600 font-medium">Capacity:</span>
-                      <span className="ml-2 font-bold text-gray-900">{selectedRoomData.capacity} tenants</span>
+                      <span className="ml-2 font-bold text-gray-900">{selectedRoomData.beds?.length || 0} tenants</span>
                     </div>
                     <div>
                       <span className="text-gray-600 font-medium">Currently Occupied:</span>
-                      <span className="ml-2 font-bold text-gray-900">{selectedRoomData.occupied} tenants</span>
+                      <span className="ml-2 font-bold text-gray-900">0 tenants</span>
                     </div>
                     <div>
                       <span className="text-gray-600 font-medium">Available Beds:</span>
                       <span className="ml-2 font-bold text-green-600">
-                        {selectedRoomData.beds?.filter(bed => !bed.occupied).length || 0} beds
+                        {selectedRoomData.beds?.length || 0} beds
                       </span>
                     </div>
                   </div>
@@ -426,7 +422,7 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
               placeholder="Enter permanent address"
               rows={3}
             />
-            {errors.address && <p className="text-red-600 text-sm mt-1">{errors.address.message}</p>}
+            {errors.address && <p className="text-red-600 text-sm mt-1">{typeof errors.address.message === 'string' ? errors.address.message : 'Invalid input'}</p>}
           </div>
 
           {/* Allocation Summary */}
@@ -446,15 +442,15 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600 font-medium">Room:</span>
-                      <span className="font-bold text-gray-900">Room {selectedRoomData.roomNumber}</span>
+                      <span className="font-bold text-gray-900">Room {selectedRoomData.name}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600 font-medium">Room Capacity:</span>
-                      <span className="font-bold text-gray-900">{selectedRoomData.capacity} tenants</span>
+                      <span className="font-bold text-gray-900">{selectedRoomData.beds?.length || 0} tenants</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600 font-medium">Current Occupancy:</span>
-                      <span className="font-bold text-gray-900">{selectedRoomData.occupied}/{selectedRoomData.capacity}</span>
+                      <span className="font-bold text-gray-900">0/{selectedRoomData.beds?.length || 0}</span>
                     </div>
                   </div>
                 );
@@ -478,7 +474,7 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                   className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
                   placeholder="Enter username for tenant"
                 />
-                {errors.username && <p className="text-red-600 text-sm mt-1">{errors.username.message}</p>}
+                {errors.username && <p className="text-red-600 text-sm mt-1">{typeof errors.username.message === 'string' ? errors.username.message : 'Invalid input'}</p>}
               </div>
 
               <div>
@@ -490,7 +486,7 @@ export function TenantForm({ onSubmit, initialData, isEditing = false, propertie
                   className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
                   placeholder="Enter password for tenant"
                 />
-                {errors.password && <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>}
+                {errors.password && <p className="text-red-600 text-sm mt-1">{typeof errors.password.message === 'string' ? errors.password.message : 'Invalid input'}</p>}
               </div>
             </div>
           </div>
@@ -560,7 +556,7 @@ export function InvoiceForm({ onSubmit, initialData, isEditing = false, tenants 
                 ))}
               </SelectContent>
             </Select>
-            {errors.tenantId && <p className="text-red-600 text-sm mt-1">{errors.tenantId.message}</p>}
+            {errors.tenantId && <p className="text-red-600 text-sm mt-1">{typeof errors.tenantId.message === 'string' ? errors.tenantId.message : 'Invalid input'}</p>}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -572,7 +568,7 @@ export function InvoiceForm({ onSubmit, initialData, isEditing = false, tenants 
                 {...register('month')}
                 className="bg-gradient-to-r from-gray-50 to-purple-50 border-2 border-purple-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 rounded-xl font-medium transition-all duration-300"
               />
-              {errors.month && <p className="text-red-600 text-sm mt-1">{errors.month.message}</p>}
+              {errors.month && <p className="text-red-600 text-sm mt-1">{typeof errors.month.message === 'string' ? errors.month.message : 'Invalid input'}</p>}
             </div>
 
             <div>
@@ -584,7 +580,7 @@ export function InvoiceForm({ onSubmit, initialData, isEditing = false, tenants 
                 className="bg-gradient-to-r from-gray-50 to-purple-50 border-2 border-purple-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 rounded-xl font-medium transition-all duration-300"
                 placeholder="Enter amount"
               />
-              {errors.amount && <p className="text-red-600 text-sm mt-1">{errors.amount.message}</p>}
+              {errors.amount && <p className="text-red-600 text-sm mt-1">{typeof errors.amount.message === 'string' ? errors.amount.message : 'Invalid input'}</p>}
             </div>
           </div>
 
@@ -596,7 +592,7 @@ export function InvoiceForm({ onSubmit, initialData, isEditing = false, tenants 
               {...register('dueDate')}
               className="bg-gradient-to-r from-gray-50 to-purple-50 border-2 border-purple-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 rounded-xl font-medium transition-all duration-300"
             />
-            {errors.dueDate && <p className="text-red-600 text-sm mt-1">{errors.dueDate.message}</p>}
+            {errors.dueDate && <p className="text-red-600 text-sm mt-1">{typeof errors.dueDate.message === 'string' ? errors.dueDate.message : 'Invalid input'}</p>}
           </div>
 
           <div>

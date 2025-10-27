@@ -44,3 +44,4 @@ export const PRIORITY_LEVELS = {
   LOW: 'LOW',
   MEDIUM: 'MEDIUM',
   HIGH: 'HIGH',
+} as const;

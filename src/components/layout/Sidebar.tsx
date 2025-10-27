@@ -15,6 +15,8 @@ import {
   Menu,
   X,
   LogOut,
+  MessageSquare,
+  Zap,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -23,7 +25,9 @@ const ownerNavigation = [
   { name: 'Dashboard', href: '/owner/dashboard', icon: Home },
   { name: 'Properties', href: '/owner/properties', icon: Building },
   { name: 'Tenants', href: '/owner/tenants', icon: Users },
+  { name: 'Requests', href: '/owner/requests', icon: MessageSquare },
   { name: 'Billing', href: '/owner/billing', icon: CreditCard },
+  { name: 'Electricity', href: '/owner/electricity', icon: Zap },
   { name: 'Reports', href: '/owner/reports', icon: BarChart3 },
   { name: 'Settings', href: '/owner/settings', icon: Settings },
 ];
@@ -31,6 +35,7 @@ const ownerNavigation = [
 const tenantNavigation = [
   { name: 'Dashboard', href: '/tenant/dashboard', icon: Home },
   { name: 'Payments', href: '/tenant/payments', icon: CreditCard },
+  { name: 'Electricity', href: '/tenant/electricity', icon: Zap },
   { name: 'Requests', href: '/tenant/requests', icon: Building },
   { name: 'Profile', href: '/tenant/profile', icon: Users },
 ];
