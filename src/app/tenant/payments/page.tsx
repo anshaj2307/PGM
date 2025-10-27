@@ -19,6 +19,8 @@ import {
 import { formatCurrency, formatDate, getStatusColor } from '@/lib/utils';
 import { useBillingStore } from '@/store/billing';
 import { useUIStore } from '@/store/ui';
+import { UPIPaymentModal } from '@/app/tenant/payments/UPIPaymentModal';
+import { useUPISettings } from '@/hooks/useUPISettings';
 
 // Mock data for tenant payments
 const mockInvoices = [
@@ -74,8 +76,11 @@ const mockPaymentHistory = [
 
 export default function TenantPaymentsPage() {
   const [selectedInvoice, setSelectedInvoice] = useState<string | null>(null);
+  const [showUPIModal, setShowUPIModal] = useState(false);
+  const [currentInvoice, setCurrentInvoice] = useState<any>(null);
   const { invoices, setInvoices, getTotalRevenue, getOutstandingDues } = useBillingStore();
   const { addNotification } = useUIStore();
+  const { settings: upiSettings } = useUPISettings();
 
   // Initialize with mock data if empty
   React.useEffect(() => {
@@ -87,13 +92,14 @@ export default function TenantPaymentsPage() {
   const handlePayNow = (invoiceId: string) => {
     const invoice = invoices.find(inv => inv.id === invoiceId);
     if (invoice) {
-      setSelectedInvoice(invoiceId);
+      setCurrentInvoice(invoice);
+      setShowUPIModal(true);
       addNotification({
-        type: 'success',
-        title: 'Payment Initiated',
-        message: `Processing payment for ${invoice.month} rent...`,
+        type: 'info',
+        title: 'Choose Payment Method',
+        message: 'Select your preferred UPI app to make the payment',
+        read: false
       });
-      // In real app, integrate with Razorpay
     }
   };
 
@@ -102,6 +108,7 @@ export default function TenantPaymentsPage() {
       type: 'success',
       title: 'Download Receipt',
       message: `Downloading receipt ${receiptNo}...`,
+      read: false
     });
     // In real app, generate and download PDF
   };
@@ -113,6 +120,7 @@ export default function TenantPaymentsPage() {
         type: 'info',
         title: 'View Invoice',
         message: `Viewing invoice details for ${invoice.month}...`,
+        read: false
       });
     }
   };
@@ -198,8 +206,80 @@ export default function TenantPaymentsPage() {
             <CardContent>
               <div className="space-y-4">
                 {mockInvoices.map((invoice) => (
-                  <div key={invoice.id} className="bg-gradient-to-r from-white to-blue-50 border border-blue-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300 hover:border-blue-300">
-                    <div className="flex items-center justify-between">
+                  <div key={invoice.id} className="bg-gradient-to-r from-white to-blue-50 border border-blue-200 rounded-lg p-4 sm:p-6 hover:shadow-lg transition-all duration-300 hover:border-blue-300">
+                    {/* Mobile Layout */}
+                    <div className="block sm:hidden">
+                      <div className="flex items-start space-x-3 mb-4">
+                        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+                          <CreditCard className="h-5 w-5 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-bold text-gray-900 text-base">{invoice.month} Rent</h4>
+                          <div className="text-lg font-bold text-gray-900 mt-1">
+                            {formatCurrency(invoice.amount)}
+                          </div>
+                          <div className="flex items-center space-x-2 mt-2">
+                            <Badge className={getStatusColor(invoice.status)}>
+                              {invoice.status}
+                            </Badge>
+                            {invoice.receiptNo && (
+                              <span className="text-xs text-gray-500">
+                                Receipt: {invoice.receiptNo}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2 text-sm text-gray-600 font-medium mb-4">
+                        <div className="flex items-center">
+                          <Calendar className="h-3 w-3 mr-2" />
+                          Due: {formatDate(invoice.dueDate)}
+                        </div>
+                        {invoice.paidAt && (
+                          <div className="flex items-center">
+                            <CheckCircle className="h-3 w-3 mr-2" />
+                            Paid: {formatDate(invoice.paidAt)}
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="flex flex-col space-y-2">
+                        {invoice.status === 'PAID' && invoice.receiptNo && (
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            className="w-full bg-green-50 border-green-200 text-green-700 hover:bg-green-100 hover:border-green-300"
+                            onClick={() => handleDownloadReceipt(invoice.receiptNo!)}
+                          >
+                            <Download className="mr-2 h-4 w-4" />
+                            Download Receipt
+                          </Button>
+                        )}
+                        {invoice.status === 'DUE' && (
+                          <Button 
+                            size="sm"
+                            className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold shadow-lg"
+                            onClick={() => handlePayNow(invoice.id)}
+                          >
+                            <CreditCard className="mr-2 h-4 w-4" />
+                            Pay Now
+                          </Button>
+                        )}
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          className="w-full bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:border-blue-300"
+                          onClick={() => handleViewInvoice(invoice.id)}
+                        >
+                          <Eye className="mr-2 h-4 w-4" />
+                          View Details
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Desktop Layout */}
+                    <div className="hidden sm:flex items-center justify-between">
                       <div className="flex items-center space-x-4">
                         <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg">
                           <CreditCard className="h-6 w-6 text-white" />
@@ -285,8 +365,50 @@ export default function TenantPaymentsPage() {
             <CardContent>
               <div className="space-y-4">
                 {mockPaymentHistory.map((payment) => (
-                  <div key={payment.id} className="bg-gradient-to-r from-white to-green-50 border border-green-200 rounded-lg p-6 hover:shadow-lg transition-all duration-300 hover:border-green-300">
-                    <div className="flex items-center justify-between">
+                  <div key={payment.id} className="bg-gradient-to-r from-white to-green-50 border border-green-200 rounded-lg p-4 sm:p-6 hover:shadow-lg transition-all duration-300 hover:border-green-300">
+                    {/* Mobile Layout */}
+                    <div className="block sm:hidden">
+                      <div className="flex items-start space-x-3 mb-4">
+                        <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-green-600 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+                          <CheckCircle className="h-5 w-5 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-bold text-gray-900 text-base">Payment Successful</h4>
+                          <div className="text-lg font-bold text-green-700 mt-1">
+                            {formatCurrency(payment.amount)}
+                          </div>
+                          <div className="flex items-center space-x-2 mt-2">
+                            <Badge className="bg-green-200 text-green-800 font-semibold">
+                              {payment.status}
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2 text-sm text-gray-600 font-medium mb-4">
+                        <div className="flex items-center">
+                          <CreditCard className="h-3 w-3 mr-2" />
+                          {payment.method} • {formatDate(payment.date)}
+                        </div>
+                        <div className="flex items-center">
+                          <DollarSign className="h-3 w-3 mr-2" />
+                          Transaction ID: {payment.transactionId}
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="w-full bg-green-50 border-green-200 text-green-700 hover:bg-green-100 hover:border-green-300"
+                        onClick={() => handleDownloadReceipt(payment.transactionId)}
+                      >
+                        <Download className="mr-2 h-4 w-4" />
+                        Download Receipt
+                      </Button>
+                    </div>
+
+                    {/* Desktop Layout */}
+                    <div className="hidden sm:flex items-center justify-between">
                       <div className="flex items-center space-x-4">
                         <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-full flex items-center justify-center shadow-lg">
                           <CheckCircle className="h-6 w-6 text-white" />
@@ -316,6 +438,7 @@ export default function TenantPaymentsPage() {
                           variant="outline" 
                           size="sm"
                           className="bg-green-50 border-green-200 text-green-700 hover:bg-green-100 hover:border-green-300"
+                          onClick={() => handleDownloadReceipt(payment.transactionId)}
                         >
                           <Download className="h-4 w-4" />
                         </Button>
@@ -374,6 +497,28 @@ export default function TenantPaymentsPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* UPI Payment Modal */}
+        {showUPIModal && currentInvoice && (
+          <UPIPaymentModal
+            isOpen={showUPIModal}
+            onClose={() => {
+              setShowUPIModal(false);
+              setCurrentInvoice(null);
+            }}
+            invoice={currentInvoice}
+            upiId={upiSettings.upiId}
+            upiName={upiSettings.upiName}
+            onPaymentInitiated={(appName, amount) => {
+              addNotification({
+                type: 'success',
+                title: 'Payment Initiated',
+                message: `Opening ${appName} for payment of ₹${amount.toLocaleString()}`,
+                read: false,
+              });
+            }}
+          />
+        )}
       </MainLayout>
     </RequireRole>
   );

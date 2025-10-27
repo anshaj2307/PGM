@@ -11,10 +11,18 @@ interface MaintenanceState {
     priority: string;
     tenant: string;
   };
+  notifications: {
+    [ticketId: string]: {
+      lastSent: string;
+      count: number;
+      acknowledged: boolean;
+    };
+  };
   setTickets: (tickets: MaintenanceTicket[]) => void;
   setSelectedTicket: (ticket: MaintenanceTicket | null) => void;
   addTicket: (ticket: MaintenanceTicket) => void;
   updateTicket: (id: string, updates: Partial<MaintenanceTicket>) => void;
+  updateTicketStatus: (id: string, status: string) => void;
   deleteTicket: (id: string) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
@@ -26,6 +34,9 @@ interface MaintenanceState {
     resolved: number;
     highPriority: number;
   };
+  acknowledgeNotification: (ticketId: string) => void;
+  shouldSendNotification: (ticketId: string) => boolean;
+  markNotificationSent: (ticketId: string) => void;
 }
 
 export const useMaintenanceStore = create<MaintenanceState>((set, get) => ({
@@ -38,6 +49,7 @@ export const useMaintenanceStore = create<MaintenanceState>((set, get) => ({
     priority: 'ALL',
     tenant: 'ALL',
   },
+  notifications: {},
   
   setTickets: (tickets) => set({ tickets }),
   
@@ -53,6 +65,27 @@ export const useMaintenanceStore = create<MaintenanceState>((set, get) => ({
     ),
     selectedTicket: state.selectedTicket?.id === id 
       ? { ...state.selectedTicket, ...updates }
+      : state.selectedTicket
+  })),
+
+  updateTicketStatus: (id, status) => set((state) => ({
+    tickets: state.tickets.map(ticket =>
+      ticket.id === id 
+        ? { 
+            ...ticket, 
+            status: status as 'OPEN' | 'IN_PROGRESS' | 'RESOLVED',
+            updatedAt: new Date().toISOString(),
+            resolvedAt: status === 'RESOLVED' ? new Date().toISOString() : ticket.resolvedAt
+          } 
+        : ticket
+    ),
+    selectedTicket: state.selectedTicket?.id === id 
+      ? { 
+          ...state.selectedTicket, 
+          status: status as 'OPEN' | 'IN_PROGRESS' | 'RESOLVED',
+          updatedAt: new Date().toISOString(),
+          resolvedAt: status === 'RESOLVED' ? new Date().toISOString() : state.selectedTicket.resolvedAt
+        }
       : state.selectedTicket
   })),
   
@@ -89,4 +122,45 @@ export const useMaintenanceStore = create<MaintenanceState>((set, get) => ({
       highPriority: tickets.filter(ticket => ticket.priority === 'HIGH').length,
     };
   },
+
+  acknowledgeNotification: (ticketId) => set((state) => ({
+    notifications: {
+      ...state.notifications,
+      [ticketId]: {
+        ...state.notifications[ticketId],
+        acknowledged: true,
+      }
+    }
+  })),
+
+  shouldSendNotification: (ticketId) => {
+    const { tickets, notifications } = get();
+    const ticket = tickets.find(t => t.id === ticketId);
+    
+    if (!ticket || ticket.status === 'RESOLVED') return false;
+    
+    const notification = notifications[ticketId];
+    if (!notification || notification.acknowledged) return false;
+    
+    const now = new Date();
+    const lastSent = new Date(notification.lastSent);
+    const timeDiff = now.getTime() - lastSent.getTime();
+    const hoursDiff = timeDiff / (1000 * 60 * 60);
+    
+    // Send notification every 2 hours for high priority, 4 hours for medium, 8 hours for low
+    const intervalHours = ticket.priority === 'HIGH' ? 2 : ticket.priority === 'MEDIUM' ? 4 : 8;
+    
+    return hoursDiff >= intervalHours;
+  },
+
+  markNotificationSent: (ticketId) => set((state) => ({
+    notifications: {
+      ...state.notifications,
+      [ticketId]: {
+        lastSent: new Date().toISOString(),
+        count: (state.notifications[ticketId]?.count || 0) + 1,
+        acknowledged: false,
+      }
+    }
+  })),
 }));

@@ -10,6 +10,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     defaultOptions: {
       queries: {
         staleTime: 60 * 1000,
+        refetchOnWindowFocus: false,
       },
     },
   }));
@@ -29,7 +30,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <SessionProvider>
+    <SessionProvider 
+      refetchInterval={0} 
+      refetchOnWindowFocus={false}
+      refetchWhenOffline={false}
+      basePath="/api/auth"
+    >
       <QueryClientProvider client={queryClient}>
         {children}
       </QueryClientProvider>

@@ -154,7 +154,7 @@ export default function Home() {
               {
                 icon: CreditCard,
                 title: "Billing & Payments",
-                description: "Automated invoicing and payment tracking with Razorpay",
+                description: "Automated invoicing and UPI payment integration",
                 color: "text-purple-600", 
                 bgColor: "bg-purple-50"
               },

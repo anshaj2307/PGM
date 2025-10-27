@@ -18,8 +18,11 @@ import {
   Save,
   Key,
   Mail,
-  Phone
+  Phone,
+  CheckCircle,
+  AlertCircle
 } from 'lucide-react';
+import { crudToasts } from '@/lib/toast';
 
 export default function SettingsPage() {
   const [profileData, setProfileData] = useState({
@@ -30,8 +33,10 @@ export default function SettingsPage() {
   });
 
   const [paymentSettings, setPaymentSettings] = useState({
-    razorpayKeyId: 'rzp_test_xxxxx',
-    razorpayKeySecret: '••••••••••••••••',
+    // razorpayKeyId: 'rzp_test_xxxxx', // Commented out - using UPI instead
+    // razorpayKeySecret: '••••••••••••••••', // Commented out - using UPI instead
+    upiId: 'owner@paytm', // UPI ID for payments
+    upiName: 'Smart PG Manager', // UPI display name
     autoGenerateInvoices: true,
     invoiceReminderDays: 3,
     lateFeePercentage: 2,
@@ -45,25 +50,174 @@ export default function SettingsPage() {
     monthlyReports: true,
   });
 
-  const handleSaveProfile = () => {
-    console.log('Saving profile:', profileData);
-    // In real app, make API call
+  const [isLoading, setIsLoading] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
+
+  // Load saved data on component mount
+  React.useEffect(() => {
+    const savedProfile = localStorage.getItem('ownerProfile');
+    const savedPaymentSettings = localStorage.getItem('ownerPaymentSettings');
+    const savedNotificationSettings = localStorage.getItem('ownerNotificationSettings');
+
+    if (savedProfile) {
+      setProfileData(JSON.parse(savedProfile));
+    }
+    if (savedPaymentSettings) {
+      setPaymentSettings(JSON.parse(savedPaymentSettings));
+    }
+    if (savedNotificationSettings) {
+      setNotificationSettings(JSON.parse(savedNotificationSettings));
+    }
+  }, []);
+
+  const handleSaveProfile = async () => {
+    setIsLoading(true);
+    setSaveStatus({ type: null, message: '' });
+    
+    try {
+      // Validate required fields
+      if (!profileData.name.trim() || !profileData.email.trim()) {
+        throw new Error('Name and email are required');
+      }
+
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(profileData.email)) {
+        throw new Error('Please enter a valid email address');
+      }
+
+      // Validate phone format
+      const phoneRegex = /^\+?[\d\s-()]+$/;
+      if (!phoneRegex.test(profileData.phone)) {
+        throw new Error('Please enter a valid phone number');
+      }
+
+      // Save to localStorage
+      localStorage.setItem('ownerProfile', JSON.stringify(profileData));
+      
+      // In real app, make API call here
+      // await api.updateProfile(profileData);
+      
+      setSaveStatus({ type: 'success', message: 'Profile updated successfully!' });
+      crudToasts.update.success('Profile');
+      
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        setSaveStatus({ type: null, message: '' });
+      }, 3000);
+      
+    } catch (error) {
+      setSaveStatus({ 
+        type: 'error', 
+        message: error instanceof Error ? error.message : 'Failed to save profile' 
+      });
+      crudToasts.update.error('Profile');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleSavePaymentSettings = () => {
-    console.log('Saving payment settings:', paymentSettings);
-    // In real app, make API call
+  const handleSavePaymentSettings = async () => {
+    setIsLoading(true);
+    setSaveStatus({ type: null, message: '' });
+    
+    try {
+      // Validate UPI ID format
+      const upiIdRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/;
+      if (!upiIdRegex.test(paymentSettings.upiId)) {
+        throw new Error('Please enter a valid UPI ID (e.g., owner@paytm)');
+      }
+
+      if (paymentSettings.invoiceReminderDays < 1 || paymentSettings.invoiceReminderDays > 30) {
+        throw new Error('Invoice reminder days must be between 1 and 30');
+      }
+
+      if (paymentSettings.lateFeePercentage < 0 || paymentSettings.lateFeePercentage > 50) {
+        throw new Error('Late fee percentage must be between 0 and 50');
+      }
+
+      // Save to localStorage
+      localStorage.setItem('ownerPaymentSettings', JSON.stringify(paymentSettings));
+      
+      // Save UPI settings for payment modal
+      localStorage.setItem('upiSettings', JSON.stringify({
+        upiId: paymentSettings.upiId,
+        upiName: paymentSettings.upiName
+      }));
+      
+      // In real app, make API call here
+      // await api.updatePaymentSettings(paymentSettings);
+      
+      setSaveStatus({ type: 'success', message: 'Payment settings updated successfully!' });
+      crudToasts.update.success('Payment settings');
+      
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        setSaveStatus({ type: null, message: '' });
+      }, 3000);
+      
+    } catch (error) {
+      setSaveStatus({ 
+        type: 'error', 
+        message: error instanceof Error ? error.message : 'Failed to save payment settings' 
+      });
+      crudToasts.update.error('Payment settings');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleSaveNotificationSettings = () => {
-    console.log('Saving notification settings:', notificationSettings);
-    // In real app, make API call
+  const handleSaveNotificationSettings = async () => {
+    setIsLoading(true);
+    setSaveStatus({ type: null, message: '' });
+    
+    try {
+      // Save to localStorage
+      localStorage.setItem('ownerNotificationSettings', JSON.stringify(notificationSettings));
+      
+      // In real app, make API call here
+      // await api.updateNotificationSettings(notificationSettings);
+      
+      setSaveStatus({ type: 'success', message: 'Notification settings updated successfully!' });
+      crudToasts.update.success('Notification settings');
+      
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        setSaveStatus({ type: null, message: '' });
+      }, 3000);
+      
+    } catch (error) {
+      setSaveStatus({ 
+        type: 'error', 
+        message: error instanceof Error ? error.message : 'Failed to save notification settings' 
+      });
+      crudToasts.update.error('Notification settings');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <RequireRole role="OWNER">
       <MainLayout>
         <div className="space-y-6">
+          {/* Status Message */}
+          {saveStatus.type && (
+            <div className={`p-4 rounded-lg border ${
+              saveStatus.type === 'success' 
+                ? 'bg-green-50 border-green-200 text-green-800' 
+                : 'bg-red-50 border-red-200 text-red-800'
+            }`}>
+              <div className="flex items-center">
+                {saveStatus.type === 'success' ? (
+                  <CheckCircle className="h-5 w-5 mr-2" />
+                ) : (
+                  <AlertCircle className="h-5 w-5 mr-2" />
+                )}
+                {saveStatus.message}
+              </div>
+            </div>
+          )}
           {/* Header */}
           <div>
         <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
@@ -154,10 +308,11 @@ export default function SettingsPage() {
                   </div>
                   <Button 
                     onClick={handleSaveProfile}
-                    className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    disabled={isLoading}
+                    className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Save className="mr-2 h-4 w-4" />
-                    Save Changes
+                    {isLoading ? 'Saving...' : 'Save Changes'}
                   </Button>
                 </CardContent>
               </Card>
@@ -179,28 +334,55 @@ export default function SettingsPage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="space-y-4">
-                    <h4 className="font-bold text-gray-900 text-lg">Razorpay Configuration</h4>
+                    <h4 className="font-bold text-gray-900 text-lg">UPI Payment Configuration</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor="razorpayKeyId" className="text-gray-700 font-semibold">Razorpay Key ID</Label>
+                        <Label htmlFor="upiId" className="text-gray-700 font-semibold">UPI ID</Label>
                         <Input
-                          id="razorpayKeyId"
-                          value={paymentSettings.razorpayKeyId}
-                          onChange={(e) => setPaymentSettings({ ...paymentSettings, razorpayKeyId: e.target.value })}
-                          className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
+                          id="upiId"
+                          value={paymentSettings.upiId}
+                          onChange={(e) => setPaymentSettings({ ...paymentSettings, upiId: e.target.value })}
+                          placeholder="9259782478@pnb"
+                          className=" text-black bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
                         />
                       </div>
                       <div>
-                        <Label htmlFor="razorpayKeySecret" className="text-gray-700 font-semibold">Razorpay Key Secret</Label>
+                        <Label htmlFor="upiName" className="text-gray-700 font-semibold">UPI Display Name</Label>
                         <Input
-                          id="razorpayKeySecret"
-                          type="password"
-                          value={paymentSettings.razorpayKeySecret}
-                          onChange={(e) => setPaymentSettings({ ...paymentSettings, razorpayKeySecret: e.target.value })}
-                          className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
+                          id="upiName"
+                          value={paymentSettings.upiName}
+                          onChange={(e) => setPaymentSettings({ ...paymentSettings, upiName: e.target.value })}
+                          placeholder="Smart PG Manager"
+                          className="text-black bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
                         />
                       </div>
                     </div>
+                    {/* Commented out Razorpay configuration
+                    <div className="space-y-4">
+                      <h4 className="font-bold text-gray-900 text-lg">Razorpay Configuration</h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="razorpayKeyId" className="text-gray-700 font-semibold">Razorpay Key ID</Label>
+                          <Input
+                            id="razorpayKeyId"
+                            value={paymentSettings.razorpayKeyId}
+                            onChange={(e) => setPaymentSettings({ ...paymentSettings, razorpayKeyId: e.target.value })}
+                            className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="razorpayKeySecret" className="text-gray-700 font-semibold">Razorpay Key Secret</Label>
+                          <Input
+                            id="razorpayKeySecret"
+                            type="password"
+                            value={paymentSettings.razorpayKeySecret}
+                            onChange={(e) => setPaymentSettings({ ...paymentSettings, razorpayKeySecret: e.target.value })}
+                            className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    */}
                   </div>
 
                   <div className="space-y-4">
@@ -226,7 +408,7 @@ export default function SettingsPage() {
                             type="number"
                             value={paymentSettings.invoiceReminderDays}
                             onChange={(e) => setPaymentSettings({ ...paymentSettings, invoiceReminderDays: Number(e.target.value) })}
-                            className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
+                            className="text black bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
                           />
                         </div>
                         <div>
@@ -236,7 +418,7 @@ export default function SettingsPage() {
                             type="number"
                             value={paymentSettings.lateFeePercentage}
                             onChange={(e) => setPaymentSettings({ ...paymentSettings, lateFeePercentage: Number(e.target.value) })}
-                            className="bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
+                            className="text black bg-gradient-to-r from-gray-50 to-green-50 border-2 border-green-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 rounded-xl font-medium transition-all duration-300"
                           />
                         </div>
                       </div>
@@ -245,10 +427,11 @@ export default function SettingsPage() {
 
                   <Button 
                     onClick={handleSavePaymentSettings}
-                    className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    disabled={isLoading}
+                    className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Save className="mr-2 h-4 w-4" />
-                    Save Payment Settings
+                    {isLoading ? 'Saving...' : 'Save Payment Settings'}
                   </Button>
                 </CardContent>
               </Card>
@@ -338,10 +521,11 @@ export default function SettingsPage() {
 
                   <Button 
                     onClick={handleSaveNotificationSettings}
-                    className="bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                    disabled={isLoading}
+                    className="bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Save className="mr-2 h-4 w-4" />
-                    Save Notification Settings
+                    {isLoading ? 'Saving...' : 'Save Notification Settings'}
                   </Button>
                 </CardContent>
               </Card>

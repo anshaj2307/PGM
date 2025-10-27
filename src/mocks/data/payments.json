@@ -5,7 +5,7 @@
     "amount": 15000,
     "method": "UPI",
     "status": "SUCCESS",
-    "razorpayPaymentId": "pay_123",
+    "upiTransactionId": "upi_txn_123",
     "createdAt": "2024-01-25T00:00:00Z",
     "updatedAt": "2024-01-25T00:00:00Z"
   },
@@ -15,7 +15,7 @@
     "amount": 12000,
     "method": "CARD",
     "status": "SUCCESS",
-    "razorpayPaymentId": "pay_124",
+    "upiTransactionId": "upi_txn_124",
     "createdAt": "2024-01-20T00:00:00Z",
     "updatedAt": "2024-01-20T00:00:00Z"
   }
