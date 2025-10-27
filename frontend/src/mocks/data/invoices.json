@@ -1,0 +1,52 @@
+[
+  {
+    "id": "invoice-1",
+    "ownerId": "owner-1",
+    "tenantId": "tenant-1",
+    "month": "2024-01",
+    "amount": 15000,
+    "status": "PAID",
+    "dueDate": "2024-01-31T00:00:00Z",
+    "paidAt": "2024-01-25T00:00:00Z",
+    "upiTransactionId": "upi_123",
+    "receiptNo": "RCP-001",
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2024-01-25T00:00:00Z"
+  },
+  {
+    "id": "invoice-2",
+    "ownerId": "owner-1",
+    "tenantId": "tenant-1",
+    "month": "2024-02",
+    "amount": 15000,
+    "status": "DUE",
+    "dueDate": "2024-02-29T00:00:00Z",
+    "createdAt": "2024-02-01T00:00:00Z",
+    "updatedAt": "2024-02-01T00:00:00Z"
+  },
+  {
+    "id": "invoice-3",
+    "ownerId": "owner-1",
+    "tenantId": "tenant-2",
+    "month": "2024-01",
+    "amount": 12000,
+    "status": "PAID",
+    "dueDate": "2024-01-31T00:00:00Z",
+    "paidAt": "2024-01-20T00:00:00Z",
+    "upiTransactionId": "upi_124",
+    "receiptNo": "RCP-002",
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2024-01-20T00:00:00Z"
+  },
+  {
+    "id": "invoice-4",
+    "ownerId": "owner-1",
+    "tenantId": "tenant-2",
+    "month": "2024-02",
+    "amount": 12000,
+    "status": "DUE",
+    "dueDate": "2024-02-29T00:00:00Z",
+    "createdAt": "2024-02-01T00:00:00Z",
+    "updatedAt": "2024-02-01T00:00:00Z"
+  }
+]

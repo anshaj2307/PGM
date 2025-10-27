@@ -1,0 +1,36 @@
+[
+  {
+    "id": "ticket-1",
+    "ownerId": "owner-1",
+    "tenantId": "tenant-1",
+    "title": "WiFi not working",
+    "description": "The WiFi connection in my room is very slow and keeps disconnecting. Please fix this issue.",
+    "status": "OPEN",
+    "priority": "HIGH",
+    "createdAt": "2024-01-15T00:00:00Z",
+    "updatedAt": "2024-01-15T00:00:00Z"
+  },
+  {
+    "id": "ticket-2",
+    "ownerId": "owner-1",
+    "tenantId": "tenant-2",
+    "title": "AC not cooling properly",
+    "description": "The AC in my room is not cooling properly. It's making noise and not maintaining the temperature.",
+    "status": "IN_PROGRESS",
+    "priority": "MEDIUM",
+    "createdAt": "2024-01-20T00:00:00Z",
+    "updatedAt": "2024-01-22T00:00:00Z"
+  },
+  {
+    "id": "ticket-3",
+    "ownerId": "owner-1",
+    "tenantId": "tenant-1",
+    "title": "Water leakage in bathroom",
+    "description": "There's a water leakage in the bathroom. Water is dripping from the ceiling.",
+    "status": "RESOLVED",
+    "priority": "HIGH",
+    "createdAt": "2024-01-10T00:00:00Z",
+    "updatedAt": "2024-01-12T00:00:00Z",
+    "resolvedAt": "2024-01-12T00:00:00Z"
+  }
+]

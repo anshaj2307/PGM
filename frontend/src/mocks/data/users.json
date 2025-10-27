@@ -1,0 +1,29 @@
+[
+  {
+    "id": "user-1",
+    "email": "owner@example.com",
+    "password": "password123",
+    "role": "OWNER",
+    "name": "John Doe",
+    "ownerId": "owner-1",
+    "createdAt": "2024-01-01T00:00:00Z"
+  },
+  {
+    "id": "user-2",
+    "email": "tenant@example.com",
+    "password": "password123",
+    "role": "TENANT",
+    "name": "Jane Smith",
+    "tenantId": "tenant-1",
+    "createdAt": "2024-01-01T00:00:00Z"
+  },
+  {
+    "id": "user-3",
+    "email": "tenant2@example.com",
+    "password": "password123",
+    "role": "TENANT",
+    "name": "Mike Johnson",
+    "tenantId": "tenant-2",
+    "createdAt": "2024-01-01T00:00:00Z"
+  }
+]

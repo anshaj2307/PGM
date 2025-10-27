@@ -1,0 +1,47 @@
+[
+  {
+    "id": "tenant-1",
+    "ownerId": "owner-1",
+    "name": "Jane Smith",
+    "email": "tenant@example.com",
+    "phone": "+91-9876543210",
+    "kycId": "kyc-1",
+    "propertyId": "property-1",
+    "roomId": "room-1",
+    "bedId": "bed-1",
+    "status": "ACTIVE",
+    "moveInDate": "2024-01-15T00:00:00Z",
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2024-01-01T00:00:00Z"
+  },
+  {
+    "id": "tenant-2",
+    "ownerId": "owner-1",
+    "name": "Mike Johnson",
+    "email": "tenant2@example.com",
+    "phone": "+91-9876543211",
+    "kycId": "kyc-2",
+    "propertyId": "property-1",
+    "roomId": "room-1",
+    "bedId": "bed-2",
+    "status": "ACTIVE",
+    "moveInDate": "2024-02-01T00:00:00Z",
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2024-01-01T00:00:00Z"
+  },
+  {
+    "id": "tenant-3",
+    "ownerId": "owner-1",
+    "name": "Sarah Wilson",
+    "email": "sarah@example.com",
+    "phone": "+91-9876543212",
+    "kycId": "kyc-3",
+    "propertyId": "property-2",
+    "roomId": "room-3",
+    "bedId": "bed-5",
+    "status": "ACTIVE",
+    "moveInDate": "2024-01-20T00:00:00Z",
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2024-01-01T00:00:00Z"
+  }
+]

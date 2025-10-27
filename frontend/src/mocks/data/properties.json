@@ -1,0 +1,28 @@
+[
+  {
+    "id": "property-1",
+    "ownerId": "owner-1",
+    "name": "Sunshine PG",
+    "address": "123 Main Street, Koramangala",
+    "city": "Bangalore",
+    "totalRooms": 10,
+    "totalBeds": 20,
+    "amenities": ["WiFi", "AC", "Parking", "Security", "CCTV"],
+    "active": true,
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2024-01-01T00:00:00Z"
+  },
+  {
+    "id": "property-2",
+    "ownerId": "owner-1",
+    "name": "Green Valley PG",
+    "address": "456 Park Avenue, Indiranagar",
+    "city": "Bangalore",
+    "totalRooms": 8,
+    "totalBeds": 16,
+    "amenities": ["WiFi", "Parking", "Security", "Garden"],
+    "active": true,
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2024-01-01T00:00:00Z"
+  }
+]
