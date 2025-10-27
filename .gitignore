@@ -107,3 +107,6 @@ next-env.d.ts
 
 # Local development
 .local
+
+# Keep node_modules in frontend
+frontend/node_modules/
